@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BaanPoker · Vientiane 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080e0a;
+  --bg2:#0d1610;
+  --bg3:#111d14;
+  --card:#141f17;
+  --card2:#192318;
+  --card3:#1e2a1d;
+  --border:#1e3322;
+  --border2:#254030;
+  --green:#00e676;
+  --green2:#00c853;
+  --green3:#1a6b3e;
+  --gold:#ffd54f;
+  --gold2:#ffab00;
+  --red:#ff5252;
+  --red2:#ff1744;
+  --white:#f0ede5;
+  --gray:#8a9e8d;
+  --gray2:#556b58;
+  --gray3:#2e4030;
+  --chip1:#ff5252;--chip2:#448aff;--chip3:#69f0ae;--chip4:#ffd740;--chip5:#e040fb;
+  --chip6:#40c4ff;--chip7:#ff6e40;--chip8:#b2ff59;--chip9:#ea80fc;--chip10:#80d8ff;
+  --chip11:#ccff90;--chip12:#ff80ab;--chip13:#a7ffeb;--chip14:#ffe57f;--chip15:#cfd8dc;--chip16:#ff9e80;
+  --radius:14px;
+  --font:'Space Grotesk',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* ── NOISE OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+
+/* ── HEADER ── */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(8,14,10,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.logo{display:flex;align-items:baseline;gap:8px}
+.logo-text{font-family:var(--display);font-size:28px;letter-spacing:3px;color:var(--green);line-height:1}
+.logo-sub{font-size:11px;color:var(--gray);letter-spacing:2px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:20px}
+.live-dot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-weight:500;letter-spacing:.5px}
+.live-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,230,118,.4)}50%{box-shadow:0 0 0 6px rgba(0,230,118,0)}}
+.season-badge{background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--gray);letter-spacing:.5px}
+
+/* ── NAV TABS ── */
+.nav{
+  position:sticky;top:64px;z-index:99;
+  background:rgba(8,14,10,.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  display:flex;align-items:center;gap:2px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  padding:14px 22px;font-family:var(--font);font-size:13px;font-weight:500;
+  color:var(--gray);background:none;border:none;cursor:pointer;
+  white-space:nowrap;letter-spacing:.3px;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .2s;
+}
+.nav-btn:hover{color:var(--white)}
+.nav-btn.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* ── MAIN ── */
+.main{padding:28px;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.page{display:none}.page.active{display:block}
+
+/* ── KPI STRIP ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;position:relative;overflow:hidden;
+}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.3}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gray);margin-bottom:8px}
+.kpi-val{font-family:var(--display);font-size:32px;letter-spacing:1px;line-height:1;color:var(--white)}
+.kpi-val.pos{color:var(--green)}
+.kpi-val.neg{color:var(--red)}
+.kpi-val.gold{color:var(--gold)}
+.kpi-sub{font-size:11px;color:var(--gray2);margin-top:5px}
+
+/* ── PANELS ── */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gray);font-weight:600}
+.panel-meta{font-size:11px;color:var(--gray2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-bottom:20px}
+
+/* ── LEADERBOARD ROWS ── */
+.lb-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+  transition:background .15s;cursor:default;
+}
+.lb-row:last-child{border-bottom:none}
+.lb-row:hover{background:rgba(255,255,255,.02);border-radius:8px;padding-left:6px;padding-right:6px;margin:0 -6px}
+.lb-rank{font-family:var(--mono);font-size:12px;color:var(--gray2);width:26px;text-align:center;flex-shrink:0}
+.lb-rank.top{color:var(--gold);font-weight:700}
+.lb-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#000}
+.lb-info{flex:1}
+.lb-name{font-size:13px;font-weight:600;color:var(--white)}
+.lb-sessions{font-size:11px;color:var(--gray2);margin-top:1px}
+.lb-score{font-family:var(--mono);font-size:13px;font-weight:600;min-width:75px;text-align:right}
+.lb-score.pos{color:var(--green)}.lb-score.neg{color:var(--red)}.lb-score.zero{color:var(--gray2)}
+.lb-bar-wrap{width:90px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;flex-shrink:0}
+.lb-bar{height:100%;border-radius:2px}
+
+/* ── BAR CHART (horizontal) ── */
+.hbar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hbar-name{font-size:12px;color:var(--gray);width:52px;text-align:right;flex-shrink:0}
+.hbar-track{flex:1;height:20px;background:var(--bg3);border-radius:4px;overflow:hidden;position:relative}
+.hbar-fill{height:100%;border-radius:4px;transition:width .5s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.hbar-fill span{font-family:var(--mono);font-size:10px;font-weight:500;white-space:nowrap}
+
+/* ── MONTH PILLS ── */
+.month-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.month-pill{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center}
+.month-pill-name{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.month-pill-val{font-family:var(--display);font-size:22px;letter-spacing:.5px}
+.month-pill-val.pos{color:var(--green)}.month-pill-val.neg{color:var(--red)}
+.month-pill-sub{font-size:10px;color:var(--gray2);margin-top:3px}
+
+/* ── SESSION LOG ── */
+.session-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.session-row:last-child{border-bottom:none}
+.s-date{font-family:var(--mono);color:var(--gray2);width:80px;flex-shrink:0}
+.s-name{flex:1;color:var(--white);font-weight:500}
+.s-note{flex:1;color:var(--gray2);font-size:11px;font-style:italic}
+.s-amount{font-family:var(--mono);font-weight:600;text-align:right;min-width:70px}
+.s-amount.pos{color:var(--green)}.s-amount.neg{color:var(--red)}.s-amount.zero{color:var(--gray2)}
+
+/* ── PLAYER DETAIL ── */
+.player-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.player-btn{
+  background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;cursor:pointer;transition:all .2s;text-align:left;
+  display:flex;align-items:center;gap:8px;
+}
+.player-btn:hover{border-color:var(--border2);background:var(--card3)}
+.player-btn.active{border-color:var(--gold);background:var(--card3)}
+.player-btn-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.player-btn-name{font-size:12px;font-weight:600;color:var(--white)}
+.player-btn-ytd{font-family:var(--mono);font-size:11px;margin-top:1px}
+.player-btn-ytd.pos{color:var(--green)}.player-btn-ytd.neg{color:var(--red)}.player-btn-ytd.zero{color:var(--gray2)}
+
+#player-detail-wrap{display:none}
+.pd-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.pd-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;flex-shrink:0}
+.pd-name{font-family:var(--display);font-size:32px;letter-spacing:1px}
+.pd-meta{font-size:12px;color:var(--gray);margin-top:2px}
+
+/* ── CHART CONTAINERS ── */
+.chart-box{position:relative;width:100%}
+
+/* ── TROPHY / MEDAL ── */
+.medal{font-size:16px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ── EMPTY ── */
+.empty{color:var(--gray2);font-size:13px;text-align:center;padding:32px;font-style:italic}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:40px 28px 28px;font-size:11px;color:var(--gray2);letter-spacing:.5px;position:relative;z-index:1}
+.footer a{color:var(--green3);text-decoration:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .header{padding:0 16px}
+  .nav{padding:0 16px}
+  .main{padding:16px}
+  .kpi-row{grid-template-columns:repeat(2,1fr);gap:10px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .month-strip{grid-template-columns:repeat(3,1fr)}
+  .player-grid{grid-template-columns:repeat(2,1fr)}
+  .lb-bar-wrap{display:none}
+}
+
+/* ── ENTRY ANIMATION ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.page.active .kpi,.page.active .panel,.page.active .month-pill{
+  animation:fadeUp .35s ease both;
+}
+.page.active .kpi:nth-child(2){animation-delay:.05s}
+.page.active .kpi:nth-child(3){animation-delay:.1s}
+.page.active .kpi:nth-child(4){animation-delay:.15s}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gray3);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <span class="logo-text">BaanPoker</span>
+    <span class="logo-sub">Vientiane</span>
+  </div>
+  <div class="header-right">
+    <span class="live-dot">Live 2026</span>
+    <span class="season-badge">Jan – May · 16 Players</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchPage('overview')">Overview</button>
+  <button class="nav-btn" onclick="switchPage('leaderboard')">Leaderboard</button>
+  <button class="nav-btn" onclick="switchPage('players')">Players</button>
+  <button class="nav-btn" onclick="switchPage('sessions')">Session Log</button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ═══════════ OVERVIEW ═══════════ -->
+  <div id="page-overview" class="page active">
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Sessions played</div>
+        <div class="kpi-val">464</div>
+        <div class="kpi-sub">across 59 game days</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active players</div>
+        <div class="kpi-val">16</div>
+        <div class="kpi-sub">Bibi & Nop yet to play</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top earner</div>
+        <div class="kpi-val pos">Bebe</div>
+        <div class="kpi-sub">+6,855 pts YTD</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Biggest loss</div>
+        <div class="kpi-val neg">Bee</div>
+        <div class="kpi-sub">−8,715 pts YTD</div>
+      </div>
+    </div>
+
+    <!-- Monthly pills -->
+    <div class="month-strip">
+      <div class="month-pill"><div class="month-pill-name">January</div><div class="month-pill-val neg">−2,745</div><div class="month-pill-sub">16 game days</div></div>
+      <div class="month-pill"><div class="month-pill-name">February</div><div class="month-pill-val neg">−1,610</div><div class="month-pill-sub">11 game days</div></div>
+      <div class="month-pill"><div class="month-pill-name">March</div><div class="month-pill-val neg">−2,465</div><div class="month-pill-sub">11 game days</div></div>
+      <div class="month-pill"><div class="month-pill-name">April</div><div class="month-pill-val neg">−2,640</div><div class="month-pill-sub">16 game days</div></div>
+      <div class="month-pill"><div class="month-pill-name">May</div><div class="month-pill-val neg">−910</div><div class="month-pill-sub">5 game days</div></div>
+    </div>
+
+    <div class="grid3">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">YTD Rankings — All Players</span>
+          <span class="panel-meta">sorted by total</span>
+        </div>
+        <div id="ytd-bars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Profit vs Loss</span></div>
+        <div class="chart-box" style="height:200px"><canvas id="donut-chart"></canvas></div>
+        <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--gray);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>In profit (5)</span>
+          <span style="font-size:12px;color:var(--gray);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--red);display:inline-block"></span>In loss (9)</span>
+          <span style="font-size:12px;color:var(--gray);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--gray3);display:inline-block"></span>Even / inactive (2)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Monthly Net Flow</span>
+        <span class="panel-meta">combined all players</span>
+      </div>
+      <div class="chart-box" style="height:220px"><canvas id="monthly-bar"></canvas></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Top 6 — Monthly Trend</span><span class="panel-meta">Jan → May</span></div>
+      <div class="chart-box" style="height:260px"><canvas id="trend-line"></canvas></div>
+      <div id="trend-legend" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px"></div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════ LEADERBOARD ═══════════ -->
+  <div id="page-leaderboard" class="page">
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Best avg/session</div>
+        <div class="kpi-val gold">Kosonh</div>
+        <div class="kpi-sub">+740 pts per game</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Most sessions</div>
+        <div class="kpi-val">Jacky</div>
+        <div class="kpi-sub">60 sessions played</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Best single session</div>
+        <div class="kpi-val pos">+5,140</div>
+        <div class="kpi-sub">Macky · Apr 19</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Worst single session</div>
+        <div class="kpi-val neg">−2,650</div>
+        <div class="kpi-sub">Bee · Apr 4</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Full Standings</span><span class="panel-meta">YTD total</span></div>
+        <div id="lb-full"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Average per Session</span><span class="panel-meta">active only</span></div>
+        <div id="lb-avg"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Best &amp; Worst Month</span><span class="panel-meta">per player</span></div>
+      <div id="best-worst-table"></div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════ PLAYERS ═══════════ -->
+  <div id="page-players" class="page">
+    <div class="panel-header" style="margin-bottom:14px">
+      <span class="panel-title">Select a player</span>
+    </div>
+    <div class="player-grid" id="player-selector"></div>
+
+    <div id="player-detail-wrap">
+      <div class="panel">
+        <div class="pd-header">
+          <div class="pd-avatar" id="pd-av"></div>
+          <div>
+            <div class="pd-name" id="pd-name"></div>
+            <div class="pd-meta" id="pd-meta"></div>
+          </div>
+        </div>
+        <div class="kpi-row" style="margin-bottom:20px" id="pd-kpis"></div>
+        <div class="grid2">
+          <div>
+            <div class="panel-title" style="margin-bottom:14px">Month by month</div>
+            <div id="pd-month-list"></div>
+          </div>
+          <div>
+            <div class="panel-title" style="margin-bottom:14px">Score chart</div>
+            <div class="chart-box" style="height:220px"><canvas id="player-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SESSION LOG ═══════════ -->
+  <div id="page-sessions" class="page">
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Total entries</div>
+        <div class="kpi-val">464</div>
+        <div class="kpi-sub">all sessions logged</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Last session</div>
+        <div class="kpi-val">May 10</div>
+        <div class="kpi-sub">2026</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Biggest win</div>
+        <div class="kpi-val pos">+5,140</div>
+        <div class="kpi-sub">Macky · Apr 19</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Biggest loss</div>
+        <div class="kpi-val neg">−2,650</div>
+        <div class="kpi-sub">Bee · Apr 4</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">🏆 Biggest Wins</span></div>
+        <div id="big-wins-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">💸 Biggest Losses</span></div>
+        <div id="big-losses-list"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Recent Sessions</span>
+        <span class="panel-meta">latest 30 entries</span>
+      </div>
+      <div id="recent-log"></div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  BaanPoker · Vientiane 2026 · Data Jan – May · Built with ♠ for the group
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════
+const PLAYERS = [
+  {name:"Bebe", months:[-1370,-1310,2130,6440,965], sessions:49, ytd:6855, avg:140},
+  {name:"Lisa",  months:[-3020,-805,-890,2285,8260], sessions:35, ytd:5830, avg:167},
+  {name:"Kosonh",months:[0,700,3500,-500,0],         sessions:5,  ytd:3700, avg:740},
+  {name:"Ton",   months:[655,0,3280,0,-500],          sessions:8,  ytd:3435, avg:429},
+  {name:"Macky", months:[910,-5475,-2005,9380,-990],  sessions:46, ytd:1820, avg:40},
+  {name:"Pop",   months:[275,0,0,0,0],                sessions:1,  ytd:275,  avg:275},
+  {name:"Oung",  months:[-155,0,545,0,-500],          sessions:9,  ytd:-110, avg:-12},
+  {name:"Pui",   months:[-415,155,0,0,0],             sessions:4,  ytd:-260, avg:-65},
+  {name:"Jo",    months:[-320,0,0,0,0],               sessions:1,  ytd:-320, avg:-320},
+  {name:"Sai",   months:[265,-1975,-190,520,65],       sessions:28, ytd:-1315,avg:-47},
+  {name:"Cola",  months:[1610,5435,-5395,-10,-3090],   sessions:50, ytd:-1450,avg:-29},
+  {name:"Nat",   months:[415,-95,-385,-1160,-1000],    sessions:18, ytd:-2225,avg:-124},
+  {name:"Jacky", months:[4385,1980,-2390,-10655,2635], sessions:60, ytd:-4045,avg:-67},
+  {name:"Jien",  months:[-5120,3965,-1335,-1955,-2265],sessions:53, ytd:-6710,avg:-127},
+  {name:"Keng",  months:[900,525,-1160,-6690,-710],    sessions:49, ytd:-7135,avg:-146},
+  {name:"Bee",   months:[-1760,-4710,1830,-295,-3780], sessions:48, ytd:-8715,avg:-182},
+];
+const MONTHS = ['Jan','Feb','Mar','Apr','May'];
+const MONTH_TOTALS = [-2745,-1610,-2465,-2640,-910];
+const CHIP_COLORS = [
+  '#ff5252','#448aff','#69f0ae','#ffd740','#e040fb',
+  '#40c4ff','#ff6e40','#b2ff59','#ea80fc','#80d8ff',
+  '#ccff90','#ff80ab','#a7ffeb','#ffe57f','#cfd8dc','#ff9e80'
+];
+
+const TOP_WINS = [
+  ["2026-04-19","Macky",5140],["2026-05-10","Lisa",3715],["2026-02-28","Jacky",3700],
+  ["2026-04-04","Macky",3560],["2026-02-15","Cola",3510],["2026-03-21","Ton",2820],
+  ["2026-03-21","Keng",2620],["2026-04-09","Bebe",2600]
+];
+const TOP_LOSSES = [
+  ["2026-04-04","Bee",-2650],["2026-03-08","Jacky",-2500],["2026-03-29","Macky",-2500],
+  ["2026-05-10","Cola",-2500],["2026-03-21","Cola",-2270],["2026-03-21","Macky",-2200],
+  ["2026-02-28","Bee",-2175],["2026-04-04","Jien",-2000]
+];
+const RECENT = [
+  ["2026-05-10","Ton",-500],["2026-05-10","Macky",50],["2026-05-10","Lisa",3715],
+  ["2026-05-10","Keng",1740],["2026-05-10","Jien",-1500],["2026-05-10","Jacky",-1160],
+  ["2026-05-10","Cola",-2500],["2026-05-10","Bee",-165],["2026-05-10","Bebe",90],
+  ["2026-05-10","Sai",65],["2026-05-09","Jacky",2540],["2026-05-09","Oung",-500],
+  ["2026-05-09","Macky",-1370],["2026-05-09","Lisa",2300],["2026-05-09","Keng",-1000],
+  ["2026-05-09","Cola",-1340],["2026-05-09","Bee",-950],["2026-05-09","Bebe",0],
+  ["2026-05-09","Jien",95],["2026-05-08","Jacky",1725],["2026-05-08","Sai",-420],
+  ["2026-05-08","Lisa",900],["2026-05-08","Keng",-1500],["2026-05-08","Jien",-795],
+  ["2026-05-08","Bee",-1015],["2026-05-08","Bebe",80],["2026-05-03","Cola",1900],
+  ["2026-05-03","Keng",550],["2026-05-01","Bebe",795],["2026-05-01","Lisa",1345]
+];
+
+// ════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════
+const fmt = (v, sign=true) => {
+  if(v===0) return '—';
+  const abs = Math.abs(v).toLocaleString();
+  return sign ? (v>0 ? '+'+abs : '−'+abs) : abs;
+};
+const cc = v => v>0?'pos':v<0?'neg':'zero';
+const chipColor = name => CHIP_COLORS[PLAYERS.findIndex(p=>p.name===name)%CHIP_COLORS.length];
+const medals = ['🥇','🥈','🥉'];
+
+const chartDefaults = {
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+};
+const gridColor = 'rgba(255,255,255,.04)';
+const tickColor = '#556b58';
+
+// ════════════════════════════════════════════════════════════
+// PAGE SWITCHING
+// ════════════════════════════════════════════════════════════
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    if(b.getAttribute('onclick').includes(id)) b.classList.add('active');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// OVERVIEW
+// ════════════════════════════════════════════════════════════
+function buildOverview(){
+  // YTD horizontal bars
+  const sorted = [...PLAYERS].filter(p=>p.sessions>0).sort((a,b)=>b.ytd-a.ytd);
+  const maxAbs = Math.max(...sorted.map(p=>Math.abs(p.ytd)));
+  const barsEl = document.getElementById('ytd-bars');
+  barsEl.innerHTML = sorted.map((p,i)=>{
+    const pct = (Math.abs(p.ytd)/maxAbs*100).toFixed(1);
+    const color = p.ytd>=0 ? 'var(--green)' : 'var(--red)';
+    const bg = p.ytd>=0 ? 'rgba(0,230,118,.12)' : 'rgba(255,82,82,.12)';
+    return `<div class="hbar-row">
+      <div class="hbar-name">${p.name}</div>
+      <div class="hbar-track">
+        <div class="hbar-fill" style="width:${pct}%;background:${bg};border-right:2px solid ${color}">
+          <span style="color:${color}">${fmt(p.ytd)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Donut
+  new Chart(document.getElementById('donut-chart'),{
+    type:'doughnut',
+    data:{
+      labels:['In profit','In loss','Even/Inactive'],
+      datasets:[{data:[5,9,2],backgroundColor:['#00e676','#ff5252','#1e3322'],borderWidth:0,hoverOffset:6}]
+    },
+    options:{...chartDefaults,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw} players`}}}}
+  });
+
+  // Monthly bar
+  new Chart(document.getElementById('monthly-bar'),{
+    type:'bar',
+    data:{
+      labels:MONTHS,
+      datasets:[{
+        data:MONTH_TOTALS,
+        backgroundColor:MONTH_TOTALS.map(v=>v>=0?'rgba(0,230,118,.25)':'rgba(255,82,82,.2)'),
+        borderColor:MONTH_TOTALS.map(v=>v>=0?'#00e676':'#ff5252'),
+        borderWidth:1.5,borderRadius:6
+      }]
+    },
+    options:{...chartDefaults,scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11}}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},callback:v=>fmt(v)}}
+    },plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}
+  });
+
+  // Trend line top 6
+  const top6 = PLAYERS.slice(0,6);
+  const lineColors = ['#00e676','#448aff','#ffd740','#e040fb','#ff6e40','#ff5252'];
+  new Chart(document.getElementById('trend-line'),{
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:top6.map((p,i)=>({
+        label:p.name,data:p.months,
+        borderColor:lineColors[i],backgroundColor:lineColors[i]+'18',
+        borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:.35,fill:false,
+        pointBackgroundColor:lineColors[i]
+      }))
+    },
+    options:{...chartDefaults,scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11}}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},callback:v=>fmt(v)}}
+    },plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}}}
+  });
+  const leg = document.getElementById('trend-legend');
+  leg.innerHTML = top6.map((p,i)=>`<span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--gray)"><span style="width:16px;height:2px;background:${lineColors[i]};display:inline-block;border-radius:1px"></span>${p.name}</span>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// LEADERBOARD
+// ════════════════════════════════════════════════════════════
+function buildLeaderboard(){
+  const active = PLAYERS.filter(p=>p.sessions>0).sort((a,b)=>b.ytd-a.ytd);
+  const maxAbs = Math.max(...active.map(p=>Math.abs(p.ytd)));
+
+  // Full standings
+  document.getElementById('lb-full').innerHTML = active.map((p,i)=>{
+    const pct = (Math.abs(p.ytd)/maxAbs*100).toFixed(1);
+    const color = p.ytd>=0?'var(--green)':'var(--red)';
+    const initials = p.name.slice(0,2).toUpperCase();
+    return `<div class="lb-row">
+      <div class="lb-rank ${i<3?'top':''}">${i<3?medals[i]:i+1}</div>
+      <div class="lb-avatar" style="background:${chipColor(p.name)}">${initials}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name}</div>
+        <div class="lb-sessions">${p.sessions} sessions</div>
+      </div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%;background:${color}"></div></div>
+      <div class="lb-score ${cc(p.ytd)}">${fmt(p.ytd)}</div>
+    </div>`;
+  }).join('');
+
+  // Avg per session
+  const byAvg = [...active].sort((a,b)=>b.avg-a.avg);
+  const maxAvg = Math.max(...byAvg.map(p=>Math.abs(p.avg)));
+  document.getElementById('lb-avg').innerHTML = byAvg.map((p,i)=>{
+    const pct = (Math.abs(p.avg)/maxAvg*100).toFixed(1);
+    const color = p.avg>=0?'var(--green)':'var(--red)';
+    return `<div class="lb-row">
+      <div class="lb-rank">${i+1}</div>
+      <div class="lb-info"><div class="lb-name">${p.name}</div><div class="lb-sessions">${p.sessions}g</div></div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%;background:${color}"></div></div>
+      <div class="lb-score ${cc(p.avg)}">${fmt(p.avg)}/g</div>
+    </div>`;
+  }).join('');
+
+  // Best & worst month table
+  const bwEl = document.getElementById('best-worst-table');
+  bwEl.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+    <span style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px">Player</span>
+    <span style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;text-align:center">Best Month</span>
+    <span style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;text-align:center">Score</span>
+    <span style="font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.8px;text-align:center">Worst Month</span>
+  </div>` +
+  active.map(p=>{
+    const best = Math.max(...p.months);
+    const worst = Math.min(...p.months);
+    const bestM = MONTHS[p.months.indexOf(best)];
+    const worstM = MONTHS[p.months.indexOf(worst)];
+    return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px;font-weight:600;color:var(--white)">${p.name}</span>
+      <span style="font-size:12px;color:var(--gray);text-align:center">${bestM}</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--green);text-align:center">${fmt(best)}</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--red);text-align:center">${fmt(worst)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// PLAYERS
+// ════════════════════════════════════════════════════════════
+let playerChart = null;
+function buildPlayers(){
+  const active = PLAYERS.filter(p=>p.sessions>0);
+  const sel = document.getElementById('player-selector');
+  sel.innerHTML = active.map(p=>`
+    <button class="player-btn" onclick="selectPlayer('${p.name}')" id="pbtn-${p.name}">
+      <div class="player-btn-dot" style="background:${chipColor(p.name)}"></div>
+      <div>
+        <div class="player-btn-name">${p.name}</div>
+        <div class="player-btn-ytd ${cc(p.ytd)}">${fmt(p.ytd)}</div>
+      </div>
+    </button>`).join('');
+}
+
+function selectPlayer(name){
+  document.querySelectorAll('.player-btn').forEach(b=>b.classList.remove('active'));
+  const btn = document.getElementById('pbtn-'+name);
+  if(btn) btn.classList.add('active');
+
+  const p = PLAYERS.find(d=>d.name===name);
+  if(!p) return;
+  const color = chipColor(name);
+  const initials = name.slice(0,2).toUpperCase();
+
+  document.getElementById('player-detail-wrap').style.display='block';
+  document.getElementById('pd-av').style.background = color;
+  document.getElementById('pd-av').style.color = '#000';
+  document.getElementById('pd-av').textContent = initials;
+  document.getElementById('pd-name').textContent = name;
+  document.getElementById('pd-meta').textContent = `${p.sessions} sessions · avg ${fmt(p.avg)}/game`;
+
+  document.getElementById('pd-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">YTD Total</div><div class="kpi-val ${cc(p.ytd)}" style="font-size:26px">${fmt(p.ytd)}</div></div>
+    <div class="kpi"><div class="kpi-label">Sessions</div><div class="kpi-val" style="font-size:26px">${p.sessions}</div></div>
+    <div class="kpi"><div class="kpi-label">Avg/Session</div><div class="kpi-val ${cc(p.avg)}" style="font-size:26px">${fmt(p.avg)}</div></div>
+    <div class="kpi"><div class="kpi-label">Best Month</div><div class="kpi-val pos" style="font-size:26px">${fmt(Math.max(...p.months))}</div><div class="kpi-sub">${MONTHS[p.months.indexOf(Math.max(...p.months))]}</div></div>
+  `;
+
+  document.getElementById('pd-month-list').innerHTML = MONTHS.map((m,i)=>`
+    <div class="lb-row">
+      <div class="lb-info"><div class="lb-name">${m}</div></div>
+      <div class="lb-score ${cc(p.months[i])}">${p.months[i]===0?'—':fmt(p.months[i])}</div>
+    </div>`).join('');
+
+  if(playerChart) playerChart.destroy();
+  playerChart = new Chart(document.getElementById('player-chart'),{
+    type:'bar',
+    data:{
+      labels:MONTHS,
+      datasets:[{
+        data:p.months,
+        backgroundColor:p.months.map(v=>v>=0?'rgba(0,230,118,.25)':'rgba(255,82,82,.2)'),
+        borderColor:p.months.map(v=>v>=0?'#00e676':'#ff5252'),
+        borderWidth:1.5,borderRadius:6
+      }]
+    },
+    options:{...chartDefaults,scales:{
+      x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11}}},
+      y:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},callback:v=>fmt(v)}}
+    },plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// SESSION LOG
+// ════════════════════════════════════════════════════════════
+function buildSessions(){
+  document.getElementById('big-wins-list').innerHTML = TOP_WINS.map(([date,name,amt])=>`
+    <div class="session-row">
+      <div class="s-date">${date.slice(5)}</div>
+      <div class="s-name">${name}</div>
+      <div class="s-amount pos">${fmt(amt)}</div>
+    </div>`).join('');
+
+  document.getElementById('big-losses-list').innerHTML = TOP_LOSSES.map(([date,name,amt])=>`
+    <div class="session-row">
+      <div class="s-date">${date.slice(5)}</div>
+      <div class="s-name">${name}</div>
+      <div class="s-amount neg">${fmt(amt)}</div>
+    </div>`).join('');
+
+  document.getElementById('recent-log').innerHTML = RECENT.map(([date,name,amt])=>`
+    <div class="session-row">
+      <div class="s-date">${date}</div>
+      <div class="s-name">${name}</div>
+      <div class="s-amount ${cc(amt)}">${amt===0?'—':fmt(amt)}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+buildOverview();
+buildLeaderboard();
+buildPlayers();
+buildSessions();
+</script>
+</body>
+</html>
